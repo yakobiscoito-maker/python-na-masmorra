@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python na Masmorra</title>
+<meta name="claude:search" content="Jogo para aprender Python escrevendo código de verdade, no estilo CodeCombat. Você controla um cavaleiro numa masmorra de pedra iluminada por tochas, derrota ogros, coleta gemas e chega à bandeira. São 24 fases em 5 mundos, do básico ao avançado, com personagens 3D animados, lições, dicas e soluções em português.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="preload" as="image" href="sprites/anim/heroi_parado.webp">
+<link rel="preload" as="image" href="sprites/chao.webp">
+<link rel="preload" as="image" href="sprites/parede.webp">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+<header class="topo"><div class="in">
+  <div class="marca"><img src="sprites/icones/heroi.webp" alt="" width="40" height="40"><h1 class="logo">Python <span>na Masmorra</span></h1></div>
+  <div class="fase"><small id="mundoNome">Mundo 1 · Primeiros passos</small><b id="faseNome">Fase 1: Acorde, herói</b></div>
+  <div class="prog"><img src="sprites/icones/gema_roxa.webp" alt="" width="22" height="22"><div class="barra-prog"><i id="progBar"></i></div><span id="progTxt">0 de 24</span></div>
+  <div class="sons"><button class="btn ico" id="btnMusica" aria-pressed="true" title="Ligar ou desligar a música"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 17.5a2.5 2.5 0 1 1-2-2.45V5l11-2v11.5a2.5 2.5 0 1 1-2-2.45V7.1L9 8.4v9.1Z"/></svg><span>Música</span></button><button class="btn ico" id="btnEfeitos" aria-pressed="true" title="Ligar ou desligar os efeitos sonoros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Efeitos</span></button></div>
+  <button class="btn" id="btnMapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>Todas as fases</button>
+</div></header>
+
+<main class="jogo">
+<section class="card palco" aria-label="Masmorra">
+  <div class="moldura">
+    <div class="tocha e" aria-hidden="true"></div><div class="tocha d" aria-hidden="true"></div>
+    <div class="tela"><canvas id="cv" width="576" height="240"></canvas>
+      <div class="status" id="status"><div class="andando" aria-hidden="true"></div><span>Acendendo as tochas e carregando o Python…</span></div></div>
+  </div>
+  <div class="ctrl">
+    <button class="btn" id="btnReset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg>Recomeçar fase</button>
+    <div class="vel" role="group" aria-label="Velocidade"><span>Velocidade</span><button data-v="1" aria-pressed="true">1x</button><button data-v="2" aria-pressed="false">2x</button><button data-v="4" aria-pressed="false">4x</button></div>
+  </div>
+  <div class="cons-tit">Diário do herói</div>
+  <div class="cons" id="cons" aria-live="polite"><div class="vazio">Aqui aparecem as mensagens do jogo e tudo o que você mandar o print() mostrar.</div></div>
+</section>
+
+<div class="lado">
+<section class="card missao" aria-label="Missão">
+  <div class="abas" role="tablist">
+    <button role="tab" aria-selected="true" id="abaLicao">Lição</button>
+    <button role="tab" aria-selected="false" id="abaCmd">Comandos</button>
+  </div>
+  <div class="conteudo" id="licao"></div>
+  <div class="conteudo" id="cmds" hidden></div>
+  <div class="obj"><img src="sprites/icones/bandeira.webp" alt="" width="34" height="34"><div id="obj"></div></div>
+</section>
+<section class="card editor" aria-label="Editor de código">
+  <div class="ed-barra"><i></i><i></i><i></i><b>heroi.py</b><small>Ctrl + Enter roda</small></div>
+  <div class="acoes">
+    <button class="btn pri" id="btnRodar" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5L7 4.5Z"/></svg><span>Rodar código</span></button>
+    <button class="btn" id="btnDica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3Z"/></svg><span>Ver dica</span></button>
+    <button class="btn" id="btnSol" hidden>Ver solução</button>
+  </div>
+  <div id="edBox"></div>
+  <div class="dica" id="dica"></div>
+</section>
+</div>
+</main>
+
+<div class="modal" id="mMapa" hidden><div class="caixa" role="dialog" aria-label="Todas as fases">
+  <img class="banner" src="sprites/pagina/capa.webp" alt="O cavaleiro, aldeões, um guarda e dois ogros numa masmorra iluminada por tochas">
+  <div class="corpo">
+  <h2>Mapa da masmorra</h2>
+  <p style="margin:0;color:var(--mut)">Complete uma fase para liberar a próxima. As verdes você já venceu.</p>
+  <div id="listaMundos"></div>
+  <button class="btn" id="fecharMapa">Fechar</button>
+  </div>
+</div></div>
+<div class="modal" id="mVit" hidden><div class="caixa vit" role="dialog" aria-label="Fase concluída"><div class="corpo">
+  <img src="sprites/pagina/heroi_vitoria.webp" alt="" width="190" height="190">
+  <h2>Fase concluída!</h2>
+  <p id="vitTxt"></p>
+  <div class="linha"><button class="btn pri" id="btnProx">Próxima fase</button><button class="btn" id="btnFicar">Ficar nesta fase</button></div>
+</div></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="pyodide/pyodide.js"></script>
+<script src="js/util.js"></script>
+<script src="js/fases.js"></script>
+<script src="js/simulacao.js"></script>
+<script src="js/desenho.js"></script>
+<script src="js/som.js"></script>
+<script src="js/interface.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "python-na-masmorra-testes",
+  "private": true,
+  "description": "Teste automático das 24 fases do Python na Masmorra",
+  "scripts": { "test": "node testar.js" },
+  "dependencies": { "jsdom": "^24.1.3", "pyodide": "0.26.4" }
+}
